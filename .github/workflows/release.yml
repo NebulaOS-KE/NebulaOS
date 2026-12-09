@@ -6,11 +6,18 @@ name: Release build
 #   build A + build B   two independent release builds on separate runners
 #   compare             xImage and rootfs.squashfs must be byte-identical
 #   package             .img (on-printer / Creality updater) + .ingenic (USB
-#                       recovery) + checksums + manifests + the OTA release
-#                       record, a GitHub artifact attestation, a DRAFT release
+#                       recovery) + the OTA release record, laid out as 1.0.5
+#                       was published (assemble-release.py: one SHA256SUMS, no
+#                       per-file .sha256/.manifest.txt), a GitHub artifact
+#                       attestation, a DRAFT release; the developer files
+#                       (xImage, rootfs, manifests) as the developer-files
+#                       artifact
 #
 # The draft is published by a human after the build has been tested on a
-# printer. The printer's update check only sees published releases.
+# printer, with firmware/scripts/release/publish-release.sh: it creates the
+# NebulaOS-firmware developer release from the developer-files artifact and
+# publishes the draft WITH its tag (1.0.5's went public as "untagged-...").
+# The printer's update check only sees published releases.
 # The build logic lives in NebulaOS-firmware (scripts/release/, build.sh,
 # scripts/package/); this file only runs it.
 
@@ -123,6 +130,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'
+      # The build directory as it is (<board>/<chip>/...): the package job's
+      # assemble-release.py takes the .bin files from it and zips each board
+      # as nebulaos-<board>-community-build-details.zip (1.0.5's names).
       - name: Build the community firmwares
         run: |
           set -euo pipefail
@@ -130,22 +140,16 @@ jobs:
           echo "$pin" | grep -Eqx '[0-9a-f]{40}'
           PATH="$(mcu/scripts/install-toolchain.sh "$RUNNER_TEMP/arm-gnu-toolchain"):$PATH"
           KLIPPER_SHA="$pin" mcu/scripts/build-community.sh "$PWD/community"
-          mkdir -p out
           for info in community/*/*/build-info.txt; do
             got=$(sed -n 's/^klipper_sha=//p' "$info")
             [ "$got" = "$pin" ] || { echo "FAIL $info: klipper $got, release runs $pin"; exit 1; }
-            dir=$(dirname "$info")
-            bin=$(sed -n 's/^\([0-9a-f]\{64\}\)  \(.*\)$/\2/p' "$dir/SHA256SUMS")
-            cp "$dir/$bin" out/
-            (cd "$dir" && sha256sum "$bin") > "out/$bin.sha256"
           done
-          ls out/*.bin >/dev/null
-          (cd community && zip -qr ../out/NebulaOS-community-firmware-details.zip .)
-          { echo '### Community firmwares (not supported)'; echo '```'; cat out/*.sha256; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          ls community/*/*/*.bin >/dev/null
+          { echo '### Community firmwares (not supported)'; echo '```'; cat community/*/*/SHA256SUMS; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: community
-          path: out/
+          path: community/
           if-no-files-found: error
           retention-days: 7
 
@@ -195,16 +199,31 @@ jobs:
           python3 firmware/tools/release/make-release-record.py \
             --img "release/NebulaOS-Ender3V3KE-$version.img" --version "$version" \
             --source-head "$SHA" --out release
+          # 1.0.6: the 1.0.5 layout - public/ for this release, developer/ for
+          # the NebulaOS-firmware developer release (publish-release.sh).
+          python3 firmware/scripts/release/assemble-release.py --version "$version" \
+            --package release --community community --slicer nos/slicer/orcaslicer --out assembled \
+            | tee -a "$GITHUB_STEP_SUMMARY"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
-            release/NebulaOS-Ender3V3KE-*.img
-            release/NebulaOS-NebulaPad-*.img
-            release/NebulaOS-Ender3V3KE-*.ingenic
-            release/nebulaos-release.json
-            community/*.bin
+            assembled/public/*.img
+            assembled/public/*.ingenic
+            assembled/public/nebulaos-release.json
+            assembled/public/*.bin
+            assembled/developer/xImage
+            assembled/developer/rootfs.squashfs
+
+      # The developer release is created from this by publish-release.sh when
+      # the release is published (this workflow can only write its own repo).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: developer-files
+          path: assembled/developer/
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Draft release
         env:
@@ -218,43 +237,35 @@ jobs:
             echo "A release $tag exists already - delete the draft or raise NEBULAOS_VERSION." >&2
             exit 1
           fi
+          # Placeholder text: the real release notes replace it before publishing.
           {
             echo "NebulaOS $VERSION for the Creality Ender-3 V3 KE."
             echo
-            echo "Built on GitHub from NebulaOS-firmware [\`${SHA:0:7}\`](https://github.com/NebulaOS-KE/NebulaOS-firmware/commit/$SHA)"
-            echo "([run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)); two independent builds were byte-identical."
-            echo
             echo "- \`NebulaOS-Ender3V3KE-$VERSION.img\`: install from the touchscreen (Settings > Updates > System image) or with the stock updater."
+            echo "- \`NebulaOS-Ender3V3KE-F005_ota_img_V9.$VERSION.img\`: the same, named for the stock touchscreen's USB updater."
             echo "- \`NebulaOS-NebulaPad-NEBULA_ota_img_V9.$VERSION.img\`: the same system for a Nebula Pad bought separately (stock pad software, board NEBULA): install it from that pad's touchscreen with a USB stick, without renaming it."
             echo "- \`NebulaOS-Ender3V3KE-$VERSION.ingenic\`: USB recovery."
-            echo "- \`xImage\`, \`rootfs.squashfs\`: the kernel and root filesystem inside both (developers)."
-            echo "- \`nebulaos-<printer>-<chip>.bin\`: community mainboard firmwares for other Ender-3 V3 family printers - **not supported**, built from this release's Klipper. How to use them: [community boards](https://github.com/NebulaOS-KE/NebulaOS/tree/main/community). \`NebulaOS-community-firmware-details.zip\`: their exact build settings."
+            echo "- \`*.orca_printer\`: OrcaSlicer printer profiles."
+            echo "- \`nebulaos-<printer>-<chip>.bin\`: community mainboard firmwares for other Ender-3 V3 family printers - **not supported**, built from this release's Klipper ([community boards](https://github.com/NebulaOS-KE/NebulaOS/tree/main/community)); \`nebulaos-<printer>-community-build-details.zip\`: their exact build settings."
             echo
-            echo "Verify: \`sha256sum -c SHA256SUMS\` or \`gh attestation verify <file> -R $GITHUB_REPOSITORY\`."
+            echo "Verify: \`sha256sum -c SHA256SUMS --ignore-missing\` or \`gh attestation verify <file> -R $GITHUB_REPOSITORY\`."
+            echo "\`nebulaos-release.json\` is read by the printers' update check; you don't need it."
+            echo "The kernel, the system and the build records are in the developer release [NebulaOS-firmware $tag](https://github.com/NebulaOS-KE/NebulaOS-firmware/releases/tag/$tag)."
             echo
-            echo '```'
-            cat release/release-manifest.txt
-            echo '```'
+            echo "Built on GitHub from NebulaOS-firmware [\`${SHA:0:7}\`](https://github.com/NebulaOS-KE/NebulaOS-firmware/commit/$SHA)"
+            echo "([run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)); two independent builds were byte-identical."
           } > notes.md
-          # The same asset set as 1.0.2: the stock-updater copy (F005_ota_img,
-          # the file Installing-NebulaOS tells stock users to use), every
-          # .manifest.txt and the OrcaSlicer profiles from this repository.
-          stock="NebulaOS-Ender3V3KE-F005_ota_img_V9.$VERSION.img"
-          test -f "release/$stock"
-          # 1.0.4: the same payloads in the separately sold Nebula Pad's
-          # envelope (board NEBULA; package-release.sh, build-img.py --board).
-          retail="NebulaOS-NebulaPad-NEBULA_ota_img_V9.$VERSION.img"
-          test -f "release/$retail"
-          gh release create "$tag" -R "$GITHUB_REPOSITORY" --draft --title "NebulaOS $VERSION" \
-            --notes-file notes.md \
-            "release/NebulaOS-Ender3V3KE-$VERSION.img" "release/NebulaOS-Ender3V3KE-$VERSION.img.sha256" \
-            "release/NebulaOS-Ender3V3KE-$VERSION.img.manifest.txt" \
-            "release/$stock" "release/$stock.sha256" "release/$stock.manifest.txt" \
-            "release/$retail" "release/$retail.sha256" "release/$retail.manifest.txt" \
-            "release/NebulaOS-Ender3V3KE-$VERSION.ingenic" "release/NebulaOS-Ender3V3KE-$VERSION.ingenic.sha256" \
-            "release/NebulaOS-Ender3V3KE-$VERSION.ingenic.manifest.txt" \
-            release/nebulaos-release.json release/release-manifest.txt release/SHA256SUMS \
-            release/build-manifest.txt release/xImage release/rootfs.squashfs \
-            nos/slicer/orcaslicer/*.orca_printer \
-            community/*.bin community/*.bin.sha256 community/NebulaOS-community-firmware-details.zip
-          echo "Draft release $tag created" >> "$GITHUB_STEP_SUMMARY"
+          # Everything assemble-release.py laid out, nothing else. The draft
+          # targets this workflow's commit; publish-release.sh publishes it
+          # with tag_name set (1.0.5's draft went public as "untagged-...").
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "NebulaOS $VERSION" --notes-file notes.md assembled/public/*
+          {
+            echo "Draft release $tag created (target $GITHUB_SHA)."
+            echo
+            echo "Publish after testing on a printer:"
+            echo '```'
+            echo "firmware/scripts/release/publish-release.sh --version $VERSION --firmware-sha $SHA --run $GITHUB_RUN_ID"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
