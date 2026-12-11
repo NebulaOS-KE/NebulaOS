@@ -73,8 +73,8 @@ Before 1.0.5 the values were never used (a bug). Update to 1.0.5, enter them onc
 ## When something goes wrong
 
 **The print stopped and the printer says there was a power loss, but the power never went off.**
-The printer's touchscreen computer froze and restarted itself. Update to **NebulaOS 1.0.5**
-(System image, not "Update all"). If it still happens, especially with a **camera** connected,
+The printer's touchscreen computer froze and restarted itself. Update to the latest NebulaOS (**1.0.6**)
+(System image, not "Update all apps"). If it still happens, especially with a **camera** connected,
 read [Powering the Nebula Pad](Nebula-Pad-Power-And-Freezes) and send us the logs.
 
 **The power went off in the middle of a print. Can I continue?**
@@ -99,8 +99,8 @@ again, then **Save logs to USB** and attach the zip to a
 
 ## Updates
 
-**I tapped "Update all". Do I have the new NebulaOS now?**
-No. **Update all** only updates the apps (Klipper, Mainsail, the screen app ...). A new NebulaOS
+**I tapped "Update all apps". Do I have the new NebulaOS now?**
+No. **Update all apps** only updates the apps (Klipper, Mainsail, the screen app ...). A new NebulaOS
 comes with **Settings → Updates → System image → Online**.
 [Keeping NebulaOS updated](Updating-NebulaOS).
 

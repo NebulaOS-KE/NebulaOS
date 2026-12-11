@@ -355,7 +355,7 @@ manufacturer's independent power input, or the other options above, are for.
 
 Check the [release notes](https://github.com/NebulaOS-KE/NebulaOS/releases/latest) for the
 current stable release and [Keeping NebulaOS updated](Updating-NebulaOS) for system
-image instructions. Updating only the applications ("Update all") does not update these boot
+image instructions. Updating only the applications ("Update all apps") does not update these boot
 settings: you need the 1.0.5 **system image**.
 
 ## If you experience a freeze
@@ -373,7 +373,7 @@ After it restarts, go to **Settings → System → Report a problem → Save log
 Post the zip in [the freeze issue](https://github.com/NebulaOS-KE/NebulaOS/issues/41)
 with the short form there: your NebulaOS version, what is connected, and how the pad and the
 USB devices are powered. Setting **Log level** to **Debug** on the day you print gives us more
-detail (it returns to Info by itself after 24 hours). Results **without** a freeze are welcome
+detail (since 1.0.6 it stays on until you set it back to Info). Results **without** a freeze are welcome
 too, for example after adding extra power. If there is an immediate safety concern, disconnect
 both supplies instead.
 

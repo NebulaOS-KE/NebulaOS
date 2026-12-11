@@ -21,8 +21,16 @@ The page says *"Something not working? Help us fix it in three steps."*:
    | **Debug** | For a report: much more detail, including the black box's detail for freezes |
    | **Verbose** | Debug plus Moonraker's very large log. Only when we ask for it |
 
-   *"Debug and Verbose switch back to Info by themselves after 24 hours."* While one of them is
-   on, the page says exactly when (in UTC).
+   Debug stays on until you switch it back. Freezes can take days to show up, so just set it
+   once and leave it. While it's on, the page says *"Debug logging is on. It stays on until you
+   set the log level back to Info."*
+
+   Verbose is different: it switches itself back to Info after 24 hours, because Moonraker's
+   verbose log gets really big. While it's on, the page tells you exactly when it ends (in UTC).
+   Only use Verbose if we ask for it.
+
+   Since 1.0.6 the touchscreen's own log (`nebulascreen.log`) follows the log level too. In 1.0.5
+   it just did its own thing.
 2. **Save logs to USB.** Put a FAT32 USB stick in the printer and tap the button. It asks first:
    *"All logs, the printer's state and its config files go into one zip file on the USB stick
    (passwords are left out). Takes up to a minute."*
@@ -49,6 +57,15 @@ you expected, what happened instead, and the zip.
 
 *From `src/report_panel.cpp:26-124` at screen `fd47cb6` and
 `usr/share/nebulaos/printer_data-README.txt`, firmware `dc868e3`.*
+
+## The load log
+
+Once a minute NebulaOS writes a line to `load.log`: how busy each CPU core was, how much CPU
+Klipper, Moonraker, the screen and the camera used, interrupts, Wi-Fi traffic, camera and web
+connections, and how many programs got started. It's small, two files of max 256 KB each (the
+older one is `load.log.1`), which covers roughly the last day. It's always on no matter the log
+level, and it's in the zip from Save logs to USB. If your printer freezes, those lines show what
+it was up to in the minutes before.
 
 ## After the printer restarted by itself
 

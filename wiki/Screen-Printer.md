@@ -13,6 +13,7 @@ Printer defaults, the statistics, Klipper and MCU restarts, and the mainboard fi
 | **Default extruder temp** | 180–300 °C. Used by Load/Unload when no target is set. |
 | **Ask before emergency stop** | On: Stop asks "Do you want to emergency stop?" first. Off: acts immediately. Default on. |
 | **Invert Y arrows** / **Invert Z arrows** | Swap the jog arrows in the Homing panel. |
+| **Print start** | Two switches for every print start: **Bed soak before printing** and **Precise bed mesh** - see [Adaptive print setup](Adaptive-Print-Setup#precise-bed-mesh). Both remember what you set. NebulaOS 1.0.6 or newer. |
 | **Statistics** | What this printer has printed, over its whole life — see [Statistics panel](#statistics-panel). |
 | **Restart Klipper** | Restarts Klipper. Asks first if a print is running (the print stops). |
 | **Restart MCU** | Restarts the printer board's firmware, then Klipper (`FIRMWARE_RESTART`). Asks first if a print is running. |

@@ -35,6 +35,25 @@ name, like `root@nebulaos-4f2a:~#` - the quickest way to be sure which printer y
 `logs/` - the same folders Mainsail shows. What they hold: [Files, configuration and
 backups](Files-And-Configuration).
 
+## Log in with a key
+
+Tired of typing the password? Use an SSH key. From a computer that already has one (Linux,
+macOS, or Windows 10/11 with OpenSSH):
+
+```
+ssh-copy-id root@192.168.1.42
+```
+
+It asks for the root password one last time and copies your key over. After that
+`ssh root@192.168.1.42` just logs you in. Don't have a key yet? `ssh-keygen` makes one.
+
+On Windows without ssh-copy-id, open your `.pub` file and paste its contents as one line into
+`/root/.ssh/authorized_keys` on the printer. WinSCP works fine for this.
+
+The key survives restarts, updates and slot switches (it lives on the data partition next to the
+saved password). A [clean NebulaOS reset](Resetting) removes it. Your password keeps working too.
+Needs NebulaOS 1.0.6 or newer.
+
 ## Which password applies
 
 | Your situation | The root password |

@@ -22,7 +22,7 @@ Two kinds of update exist, and they are not the same thing:
 | **The whole system** - kernel, system, screen app, everything in the image | **Settings → Updates → System image** | Once per NebulaOS release |
 | **Apps** - Klipper, Moonraker, Mainsail, the NebulaOS extensions, the screen app | **Settings → Updates**, the list | When a component has a newer version |
 
-> **"Update all" does not install a new NebulaOS.** It only updates the apps in the list. A new
+> **"Update all apps" does not install a new NebulaOS.** It only updates the apps in the list. A new
 > NebulaOS version - with its fixes for the printer itself, such as the freeze fixes and the bed
 > temperature correction in 1.0.5 - only comes with **System image**. If Settings → Updates says a
 > newer NebulaOS exists, use **System image → Online**.
@@ -127,14 +127,14 @@ only SSH or USB recovery. See [Recovery](Recovery).
 component's version and state.
 
 - **Check now** refreshes the list.
-- **Update all** installs every available update.
+- **Update all apps** installs every app update. It never updates NebulaOS itself.
 - Each row has its own **Update** button. Both ask first:
 
 ![The Update Klipper question](images/update-klipper-confirm.png)
 
 *The real screen app, showing data from a printer running NebulaOS.*
 
-![The Update all question](images/update-all-confirm.png)
+![The Update all apps question](images/update-all-confirm.png)
 
 *The real screen app, showing data from a printer running NebulaOS.*
 

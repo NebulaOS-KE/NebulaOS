@@ -16,7 +16,11 @@ NebulaOS prepares the bed for each print in its `START_PRINT` macro:
 - **Adaptive bed mesh** — probes only the area the print covers instead of the whole bed, using
   Klipper's own `BED_MESH_CALIBRATE ADAPTIVE=1`.
 - **Smart park** — parks the nozzle next to the print while it heats.
-- **Line purge** — draws a purge line just in front of the print area.
+- **Line purge** — draws a purge line in free space next to the print: in front if there's at
+  least 10 mm, otherwise the widest gap on the left, back or right. If there's no gap that wide
+  anywhere, you don't get a line. The nozzle just primes and the console tells you. Brims aren't
+  taken into account yet ([#45](https://github.com/NebulaOS-KE/NebulaOS/issues/45)), so with a
+  brim leave about 3 cm free next to the print.
 
 All three use the print's object outlines (Klipper `[exclude_object]`), so the slicer must write
 object labels. These macros are part of the NebulaOS image (`/etc/nebulaos/klipper/print.cfg`), not
@@ -77,6 +81,7 @@ both from the slicer.
 | `BED_MESH_ADAPTIVE=0` | Probe the full bed instead of the print area |
 | `BED_MESH_PROFILE=<name>` | Load a saved mesh instead of probing |
 | `BED_SOAK=1` | Bed warp stabilisation (soak) before the mesh; `BED_SOAK=0` never soaks |
+| `PRECISE_MESH=1` | [Precise bed mesh](#precise-bed-mesh) for this print; `PRECISE_MESH=0` never |
 
 Remove any `BED_MESH_PROFILE LOAD=...` line from older start G-code: loaded after `START_PRINT`, it
 would replace the fresh mesh.
@@ -104,6 +109,30 @@ that need it. `END_PRINT` leaves the bed heated only when the switch is on **and
 `end_print_keep_bed_heated` is set (it is off by default).
 
 *From `print.cfg:55-65`, `74-78`, `240-252` and `796-824`, firmware `dc868e3`.*
+
+## Precise bed mesh
+
+Settings → Printer → Print start has a **Precise bed mesh** switch (in Mainsail it's
+`Precise_Bed_Mesh`, with the other outputs). With it on, the mesh before every print taps each
+point twice and averages them. If the two taps are more than 0.05 mm apart, it measures that
+point again, up to two more times. It takes a bit longer, but it helps if your probe isn't very
+repeatable. It's off by default, and the switch remembers what you set.
+
+You can override it for a single print in your slicer's start G-code:
+`START_PRINT ... PRECISE_MESH=1` (or `=0`).
+
+**Want a different tolerance?** Add this to `printer.cfg` after the NebulaOS include and restart
+Klipper:
+
+```
+[nebulaos_precise_mesh]
+samples_tolerance: 0.03
+```
+
+Run `PROBE_ACCURACY` first. If you set the tolerance tighter than what your probe can actually
+do, you just get a slower mesh.
+
+Since 1.0.6 every mesh, precise or not, moves at 250 mm/s between points (was 350).
 
 ## Nozzle clean
 

@@ -5,9 +5,11 @@ App updates through Moonraker, and system images (USB stick, upload, online). Th
 ## Updates
 
 Lists what Moonraker's update manager knows (Klipper, Moonraker, Mainsail, NebulaOS extensions, ...)
-with version and state. **Check now** refreshes the list, **Update all** installs every available
-update, and each row has its own **Update** button. Klipper stops while Klipper or the extensions
-update.
+with version and state. **Check now** refreshes the list. **Update all apps** installs every app
+update that's available, and each row has its own **Update** button too. These only update the
+apps in the list, never NebulaOS itself. The note under the list says so: *"Update all apps
+updates only the apps in this list. To update NebulaOS itself (v1.0.6, build …), tap System
+image."* Klipper stops while Klipper or the extensions update.
 
 ![The Updates page on a printer](images/p-updates.png)
 
@@ -19,7 +21,9 @@ Each update asks first:
 
 *The real screen app, showing data from a printer running NebulaOS.*
 
-![The Update all question](images/update-all-confirm.png)
+![The Update all apps question](images/update-all-confirm.png)
+
+The question ends with *"NebulaOS itself is not part of this: tap System image for that."*
 
 *The real screen app, showing data from a printer running NebulaOS.*
 

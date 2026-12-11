@@ -13,11 +13,12 @@ storage. Buttons:
 
 | Button | What it does |
 |---|---|
-| **Report a problem** | Three steps: set the **Log level** (Info / Warning / Debug / Verbose; Debug and Verbose switch back to Info after 24 hours), **Save logs to USB**, and report on GitHub (QR code and address on screen). |
+| **Report a problem** | Three steps: set the **Log level** (Info / Warning / Debug / Verbose; Debug stays on until you switch it back; Verbose switches back to Info after 24 hours), **Save logs to USB**, and report on GitHub (QR code and address on screen). |
 | **Storage** | Disk usage, **Free up space** and **Clean up Creality files** — see [Resetting](Resetting#freeing-up-space). Neither removes the figures behind [Statistics](Screen-Printer#statistics-panel). |
 | **Logs** | Read log files on the screen, including the Wi-Fi lines of `system.log`. |
 | **Restart GUI** | Restarts NebulaScreen only. Klipper keeps running. |
-| **Reboot** / **Shut down** | Ask first. After shutting down, switch the printer off at the power switch. |
+| **CPU at 1200 MHz** | Off = 912 MHz (the default), on = Creality's 1200 MHz. See [CPU speed](#cpu-speed) below. |
+| **Reboot** / **Shut down** | Ask first. Since 1.0.6, Shut down really shuts the pad down: it stays off until you switch the printer off and on again. |
 
 **Logs** lists the printer's log files on the left; tap one to read it on the right:
 
@@ -42,3 +43,18 @@ storage. Buttons:
 ---
 
 Previous: [Settings → Printer](Screen-Printer) · [Using NebulaScreen](Screen-Reference) · Next: [Settings → Updates](Screen-Updates)
+
+## CPU speed
+
+NebulaOS runs the CPU at 912 MHz instead of Creality's 1200. Why: at 1200 our test printer's CPU
+got a floating-point calculation wrong about once every 270 test runs. At 912 it was once in
+877,000 (details in [#41](https://github.com/NebulaOS-KE/NebulaOS/issues/41)).
+
+**CPU at 1200 MHz** off = 912 MHz, the default, and what we recommend. On = 1200 MHz. The screen
+asks first, then restarts the printer. It doesn't work while printing. The line under the switch
+shows the speed the CPU is actually running at. This switch is only on the touchscreen, not in
+Mainsail. Needs NebulaOS 1.0.6 or newer.
+
+If the printer freezes or crashes within 2 minutes of starting at 1200, it goes back to 912 on its
+own and tells you on the screen. One power cut in that window doesn't count, a second one in a row
+does. You can always switch back to 1200, but if it keeps happening, stick with 912.
